@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0e0e14">
+  <title>🥔 Editor</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="EditorStyle.css">
+</head>
+<body>
+
+  <!-- ===== TOPBAR ===== -->
+  <header class="editor-topbar">
+    <button class="back-btn" onclick="saveAndExit()">←</button>
+    <div class="topbar-center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460" width="20" height="23" style="flex-shrink:0">
+        <defs>
+          <linearGradient id="esg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#1e1e2a"/><stop offset="100%" style="stop-color:#0e0e14"/></linearGradient>
+          <linearGradient id="eag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#f5c97a"/><stop offset="100%" style="stop-color:#c97d3a"/></linearGradient>
+          <radialGradient id="epg" cx="40%" cy="35%" r="60%"><stop offset="0%" style="stop-color:#f5c97a"/><stop offset="60%" style="stop-color:#E7B174"/><stop offset="100%" style="stop-color:#b8783a"/></radialGradient>
+        </defs>
+        <path d="M200 18 L370 75 L370 240 C370 340 200 440 200 440 C200 440 30 340 30 240 L30 75 Z" fill="url(#esg)"/>
+        <path d="M200 18 L370 75 L370 240 C370 340 200 440 200 440 C200 440 30 340 30 240 L30 75 Z" fill="none" stroke="url(#eag)" stroke-width="7"/>
+        <ellipse cx="200" cy="235" rx="72" ry="62" fill="url(#epg)"/>
+        <ellipse cx="175" cy="183" rx="22" ry="18" fill="#E7B174"/>
+        <ellipse cx="215" cy="177" rx="18" ry="15" fill="#d9a660"/>
+        <ellipse cx="195" cy="203" rx="60" ry="24" fill="#E7B174"/>
+        <circle cx="186" cy="227" r="5" fill="#1a1a2e"/><circle cx="214" cy="227" r="5" fill="#1a1a2e"/>
+        <path d="M191 242 Q200 251 209 242" stroke="#1a1a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="project-title" id="projectTitle">Projeto</span>
+    </div>
+    <div class="topbar-right">
+      <span class="save-dot" id="saveDot">●</span>
+      <button class="btn-save" onclick="saveProject()">💾</button>
+      <button class="btn-play" onclick="runProject()">▶</button>
+    </div>
+  </header>
+
+  <!-- ===== SCENE TAB ===== -->
+  <div class="tab-content active" id="tab-scene">
+    <!-- Canvas toolbar -->
+    <div class="canvas-toolbar">
+      <button class="tool-btn active" id="toolSelect" onclick="setTool('select')">↖</button>
+      <button class="tool-btn" id="toolMove" onclick="setTool('move')">✥</button>
+      <span class="tool-sep"></span>
+      <button class="tool-btn" onclick="zoomOut()">−</button>
+      <span class="zoom-label" id="zoomLabel">100%</span>
+      <button class="tool-btn" onclick="zoomIn()">+</button>
+      <span class="tool-sep"></span>
+      <button class="tool-btn" id="gridBtn" onclick="toggleGrid()">⊞</button>
+      <span class="canvas-dim" id="canvasDim">640×360</span>
+    </div>
+    <!-- Canvas -->
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+    <!-- Canvas coords footer -->
+    <div class="canvas-foot" id="canvasFoot">x: 0, y: 0 · Toque para selecionar</div>
+  </div>
+
+  <!-- ===== CODE TAB ===== -->
+  <div class="tab-content" id="tab-code">
+    <div class="code-toolbar">
+      <button class="code-new-btn" onclick="newScript()">+ Novo Script</button>
+      <span class="current-script" id="currentScriptName">Nenhum script</span>
+      <button class="btn-save-sm" onclick="saveScript()">💾</button>
+      <button class="btn-play-sm" onclick="runScript()">▶</button>
+    </div>
+    <div class="scripts-scroll" id="scriptsList"></div>
+    <div class="code-editor-wrap">
+      <div class="line-nums" id="lineNums">1</div>
+      <textarea id="codeEditor" spellcheck="false"
+        placeholder="// Selecione um script&#10;function onStart() {&#10;  &#10;}&#10;function onUpdate(delta) {&#10;  &#10;}"
+        oninput="updateLineNums(); markUnsaved()"
+        onkeydown="handleTab(event)"></textarea>
+    </div>
+    <div class="code-foot">
+      <span id="codePos">Ln 1, Col 1</span>
+      <span id="codeConsole"></span>
+    </div>
+  </div>
+
+  <!-- ===== SCENES TAB ===== -->
+  <div class="tab-content" id="tab-scenes">
+    <div class="panel-toolbar">
+      <span class="panel-title">🎬 Cenas</span>
+      <button class="add-btn" onclick="addScene()">+ Nova Cena</button>
+    </div>
+    <div class="scroll-list" id="scenesList"></div>
+    <div class="panel-toolbar" style="margin-top:8px">
+      <span class="panel-title">📦 Objetos</span>
+      <button class="add-btn" onclick="toggleAddObjMenu()">+ Adicionar</button>
+    </div>
+    <div class="add-obj-chips" id="addObjChips" style="display:none">
+      <button class="obj-chip" onclick="addObject('sprite')">🖼️ Sprite</button>
+      <button class="obj-chip" onclick="addObject('rect')">⬛ Rect</button>
+      <button class="obj-chip" onclick="addObject('circle')">⭕ Círculo</button>
+      <button class="obj-chip" onclick="addObject('text')">🔤 Texto</button>
+      <button class="obj-chip" onclick="addObject('camera')">📷 Câmera</button>
+      <button class="obj-chip" onclick="addObject('light')">💡 Luz</button>
+      <button class="obj-chip" onclick="addObject('tilemap')">🗺️ Tilemap</button>
+      <button class="obj-chip" onclick="addObject('audio')">🔊 Audio</button>
+    </div>
+    <div class="scroll-list" id="hierarchyList"></div>
+  </div>
+
+  <!-- ===== PROPERTIES TAB ===== -->
+  <div class="tab-content" id="tab-props">
+    <div id="propsPanel" class="props-panel">
+      <div class="no-sel">🥔<p>Selecione um objeto na cena</p></div>
+    </div>
+  </div>
+
+  <!-- ===== AUDIO TAB ===== -->
+  <div class="tab-content" id="tab-audio">
+    <div class="panel-toolbar">
+      <span class="panel-title">🔊 Áudio</span>
+      <button class="add-btn" onclick="importAudio()">+ Importar</button>
+    </div>
+    <input type="file" id="audioInput" accept="audio/*" multiple style="display:none" onchange="handleAudio(this)">
+    <div class="scroll-list" id="audioList"><div class="empty-msg">Nenhum áudio. Toque em + Importar.</div></div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-scene" onclick="switchTab('scene',this)">
+      <span class="nav-icon">🎮</span>
+      <span class="nav-label">Cena</span>
+    </button>
+    <button class="nav-btn" id="nav-scenes" onclick="switchTab('scenes',this)">
+      <span class="nav-icon">📦</span>
+      <span class="nav-label">Objetos</span>
+    </button>
+    <button class="nav-btn" id="nav-props" onclick="switchTab('props',this)">
+      <span class="nav-icon">🔧</span>
+      <span class="nav-label">Propriedades</span>
+    </button>
+    <button class="nav-btn" id="nav-code" onclick="switchTab('code',this)">
+      <span class="nav-icon">📜</span>
+      <span class="nav-label">Scripts</span>
+    </button>
+    <button class="nav-btn" id="nav-audio" onclick="switchTab('audio',this)">
+      <span class="nav-icon">🔊</span>
+      <span class="nav-label">Áudio</span>
+    </button>
+  </nav>
+
+  <!-- ===== PREVIEW MODAL ===== -->
+  <div class="modal-overlay" id="previewModal" style="display:none">
+    <div class="preview-box">
+      <div class="preview-head">
+        <span>▶ Preview</span>
+        <button onclick="stopPreview()">✕</button>
+      </div>
+      <canvas id="previewCanvas"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // ===== STATE =====
+    let projIndex = parseInt(localStorage.getItem('currentProjectIndex')||'0');
+    let projects  = JSON.parse(localStorage.getItem('potatoProjects')||'[]');
+    let project   = projects[projIndex] || {name:'Projeto',width:640,height:360,scenes:[{name:'Cena 1',objects:[],bgColor:'#1a1a2e'}],scripts:[],assets:{images:[],audio:[]}};
+    let sceneIdx  = 0;
+    let scene     = () => project.scenes[sceneIdx];
+    let selId     = null;
+    let tool      = 'select';
+    let zoom      = 1;
+    let grid      = true;
+    let unsaved   = false;
+    let idCtr     = Date.now();
+    let scriptIdx = -1;
+    // Touch state
+    let touching=false, touchStartX=0, touchStartY=0, objStartX=0, objStartY=0;
+    let pinchDist=0;
+
+    const objDefs = {
+      sprite:  {type:'sprite', name:'Sprite',    x:80,  y:80,  w:64, h:64, rotation:0,visible:true,color:'#E7B174',opacity:1},
+      rect:    {type:'rect',   name:'Retângulo', x:80,  y:80,  w:100,h:60, rotation:0,visible:true,color:'#74C7E7',opacity:1},
+      circle:  {type:'circle', name:'Círculo',   x:120, y:120, w:80, h:80, rotation:0,visible:true,color:'#74E797',opacity:1},
+      text:    {type:'text',   name:'Texto',     x:80,  y:80,  w:200,h:40, rotation:0,visible:true,color:'#ffffff',text:'Hello!',fontSize:20,opacity:1},
+      camera:  {type:'camera', name:'Câmera',    x:0,   y:0,   w:640,h:360,rotation:0,visible:true,color:'#ffff00',opacity:1},
+      light:   {type:'light',  name:'Luz',       x:150, y:150, w:120,h:120,rotation:0,visible:true,color:'#ffdd88',intensity:1,opacity:1},
+      tilemap: {type:'tilemap',name:'Tilemap',   x:0,   y:0,   w:320,h:320,rotation:0,visible:true,color:'#8888ff',tileW:32,tileH:32,opacity:1},
+      audio:   {type:'audio',  name:'Audio',     x:50,  y:50,  w:40, h:40, rotation:0,visible:true,color:'#ff88ff',loop:false,autoPlay:false,opacity:1},
+    };
+
+    const objIcon = {sprite:'🖼️',rect:'⬛',circle:'⭕',text:'🔤',camera:'📷',light:'💡',tilemap:'🗺️',audio:'🔊'};
+
+    // ===== INIT =====
+    function init() {
+      document.documentElement.setAttribute('data-theme', localStorage.getItem('theme')||'dark');
+      document.getElementById('projectTitle').textContent = project.name;
+      document.title = `🥔 ${project.name}`;
+      renderScenes(); renderHierarchy(); renderCanvas();
+      renderScripts(); renderAudio();
+      setInterval(()=>{ if(unsaved) saveProject(true); }, 30000);
+    }
+
+    // ===== TABS =====
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      document.getElementById('tab-'+tab).classList.add('active');
+      (btn||document.getElementById('nav-'+tab)).classList.add('active');
+      if(tab==='scene') renderCanvas();
+    }
+
+    // ===== SCENES =====
+    function renderScenes() {
+      const el = document.getElementById('scenesList');
+      el.innerHTML = project.scenes.map((s,i)=>`
+        <div class="list-item ${i===sceneIdx?'active':''}" ontouchstart="" onclick="switchScene(${i})">
+          <span>🎬 ${s.name}</span>
+          <div class="list-item-actions">
+            <button class="icon-sm" onclick="event.stopPropagation();renameScene(${i})">✏️</button>
+            ${project.scenes.length>1?`<button class="icon-sm red" onclick="event.stopPropagation();deleteScene(${i})">🗑️</button>`:''}
+          </div>
+        </div>`).join('');
+    }
+    function addScene()    { const n=prompt('Nome:','Nova Cena');if(!n)return;project.scenes.push({name:n,objects:[],bgColor:'#1a1a2e'});project.sceneCount=project.scenes.length;markUnsaved();renderScenes(); }
+    function switchScene(i){ sceneIdx=i;selId=null;renderScenes();renderHierarchy();renderCanvas();showProps(null); }
+    function renameScene(i){ const n=prompt('Novo nome:',project.scenes[i].name);if(n){project.scenes[i].name=n;markUnsaved();renderScenes();} }
+    function deleteScene(i){ if(!confirm(`Apagar "${project.scenes[i].name}"?`))return;project.scenes.splice(i,1);if(sceneIdx>=project.scenes.length)sceneIdx=0;project.sceneCount=project.scenes.length;markUnsaved();renderScenes();renderHierarchy();renderCanvas(); }
+
+    // ===== OBJECTS =====
+    function toggleAddObjMenu() {
+      const m=document.getElementById('addObjChips');
+      m.style.display=m.style.display==='none'?'flex':'none';
+    }
+    function addObject(type) {
+      document.getElementById('addObjChips').style.display='none';
+      const n=scene().objects.filter(o=>o.type===type).length;
+      const obj={...objDefs[type],id:++idCtr,name:`${objDefs[type].name} ${n+1}`};
+      scene().objects.push(obj);
+      selId=obj.id;
+      markUnsaved(); renderHierarchy(); renderCanvas(); showProps(obj);
+      switchTab('scene');
+    }
+    function renderHierarchy() {
+      const el=document.getElementById('hierarchyList');
+      const objs=scene().objects;
+      if(!objs.length){el.innerHTML='<div class="empty-msg">Nenhum objeto</div>';return;}
+      el.innerHTML=objs.map(o=>`
+        <div class="list-item ${o.id===selId?'active':''} ${!o.visible?'dim':''}" ontouchstart="" onclick="selectObj(${o.id})">
+          <span>${objIcon[o.type]||'❓'} ${o.name}</span>
+          <div class="list-item-actions">
+            <button class="icon-sm" onclick="event.stopPropagation();toggleVis(${o.id})">${o.visible?'👁️':'🙈'}</button>
+            <button class="icon-sm red" onclick="event.stopPropagation();deleteObj(${o.id})">✕</button>
+          </div>
+        </div>`).join('');
+    }
+    function selectObj(id) {
+      selId=id; renderHierarchy(); renderCanvas();
+      const obj=scene().objects.find(o=>o.id===id);
+      showProps(obj);
+      switchTab('props');
+    }
+    function toggleVis(id) { const o=scene().objects.find(o=>o.id===id);if(o){o.visible=!o.visible;markUnsaved();renderHierarchy();renderCanvas();} }
+    function deleteObj(id) { scene().objects=scene().objects.filter(o=>o.id!==id);if(selId===id){selId=null;showProps(null);}markUnsaved();renderHierarchy();renderCanvas(); }
+
+    // ===== PROPERTIES =====
+    function showProps(obj) {
+      const p=document.getElementById('propsPanel');
+      if(!obj){p.innerHTML='<div class="no-sel">🥔<p>Selecione um objeto</p></div>';return;}
+      let extra='';
+      if(obj.type==='text') extra=`
+        <div class="prop-row"><label>Texto</label><input type="text" value="${obj.text||''}" oninput="setProp(${obj.id},'text',this.value)"></div>
+        <div class="prop-row"><label>Tamanho Fonte</label><input type="number" value="${obj.fontSize||20}" oninput="setProp(${obj.id},'fontSize',parseInt(this.value))"></div>`;
+      if(obj.type==='audio') extra=`
+        <div class="prop-row prop-check"><label>Loop</label><input type="checkbox" ${obj.loop?'checked':''} onchange="setProp(${obj.id},'loop',this.checked)"></div>
+        <div class="prop-row prop-check"><label>Auto Play</label><input type="checkbox" ${obj.autoPlay?'checked':''} onchange="setProp(${obj.id},'autoPlay',this.checked)"></div>`;
+      p.innerHTML=`
+        <div class="prop-name-row">
+          <span class="prop-icon">${objIcon[obj.type]||'❓'}</span>
+          <input class="prop-name" type="text" value="${obj.name}" oninput="setProp(${obj.id},'name',this.value);renderHierarchy()">
+        </div>
+        <div class="prop-sec">📐 Transformar</div>
+        <div class="prop-grid2">
+          <div class="prop-row"><label>X</label><input type="number" value="${obj.x}" inputmode="decimal" oninput="setProp(${obj.id},'x',parseFloat(this.value))"></div>
+          <div class="prop-row"><label>Y</label><input type="number" value="${obj.y}" inputmode="decimal" oninput="setProp(${obj.id},'y',parseFloat(this.value))"></div>
+          <div class="prop-row"><label>W</label><input type="number" value="${obj.w}" inputmode="decimal" oninput="setProp(${obj.id},'w',parseFloat(this.value))"></div>
+          <div class="prop-row"><label>H</label><input type="number" value="${obj.h}" inputmode="decimal" oninput="setProp(${obj.id},'h',parseFloat(this.value))"></div>
+        </div>
+        <div class="prop-row"><label>Rotação (°)</label><input type="number" value="${obj.rotation||0}" inputmode="decimal" oninput="setProp(${obj.id},'rotation',parseFloat(this.value))"></div>
+        <div class="prop-row"><label>Opacidade</label><input type="range" min="0" max="1" step="0.01" value="${obj.opacity||1}" oninput="setProp(${obj.id},'opacity',parseFloat(this.value))"></div>
+        <div class="prop-sec">🎨 Visual</div>
+        <div class="prop-row"><label>Cor</label><input type="color" value="${obj.color||'#ffffff'}" onchange="setProp(${obj.id},'color',this.value)"></div>
+        ${extra}
+        <div class="prop-sec">⚡ Ações</div>
+        <div class="prop-actions">
+          <button class="prop-btn" onclick="dupObj(${obj.id})">📋 Duplicar</button>
+          <button class="prop-btn danger" onclick="deleteObj(${obj.id})">🗑️ Apagar</button>
+        </div>`;
+    }
+    function setProp(id,k,v){ const o=scene().objects.find(o=>o.id===id);if(o){o[k]=v;markUnsaved();renderCanvas();} }
+    function dupObj(id){ const o=scene().objects.find(o=>o.id===id);if(!o)return;const c={...JSON.parse(JSON.stringify(o)),id:++idCtr,x:o.x+20,y:o.y+20,name:o.name+' (cópia)'};scene().objects.push(c);selId=c.id;markUnsaved();renderHierarchy();renderCanvas();showProps(c); }
+
+    // ===== CANVAS =====
+    function renderCanvas() {
+      const cv=document.getElementById('gameCanvas');
+      if(!cv)return;
+      cv.width=project.width||640; cv.height=project.height||360;
+      cv.style.transform=`scale(${zoom})`; cv.style.transformOrigin='top left';
+      document.getElementById('canvasDim').textContent=`${cv.width}×${cv.height}`;
+      document.getElementById('zoomLabel').textContent=Math.round(zoom*100)+'%';
+      const ctx=cv.getContext('2d');
+      const sc=scene();
+      ctx.fillStyle=sc.bgColor||'#1a1a2e'; ctx.fillRect(0,0,cv.width,cv.height);
+      if(grid){ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;for(let x=0;x<cv.width;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.stroke();}for(let y=0;y<cv.height;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke();}}
+      sc.objects.forEach(o=>{
+        if(!o.visible)return;
+        ctx.save();ctx.globalAlpha=o.opacity!==undefined?o.opacity:1;
+        const cx=o.x+o.w/2,cy=o.y+o.h/2;ctx.translate(cx,cy);
+        if(o.rotation)ctx.rotate(o.rotation*Math.PI/180);
+        if(o.type==='sprite'){ctx.fillStyle=o.color;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);ctx.strokeStyle='rgba(255,255,255,.2)';ctx.strokeRect(-o.w/2,-o.h/2,o.w,o.h);}
+        else if(o.type==='rect'){ctx.fillStyle=o.color;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
+        else if(o.type==='circle'){ctx.beginPath();ctx.ellipse(0,0,o.w/2,o.h/2,0,0,Math.PI*2);ctx.fillStyle=o.color;ctx.fill();}
+        else if(o.type==='text'){ctx.font=(o.fontSize||20)+'px Syne';ctx.fillStyle=o.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.text||'',0,0);}
+        else if(o.type==='camera'){ctx.strokeStyle='#ffff00';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(-o.w/2,-o.h/2,o.w,o.h);ctx.fillStyle='rgba(255,255,0,.04)';ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);ctx.setLineDash([]);}
+        else if(o.type==='light'){const g=ctx.createRadialGradient(0,0,0,0,0,o.w/2);g.addColorStop(0,o.color+'cc');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
+        else if(o.type==='tilemap'){ctx.strokeStyle=o.color;ctx.lineWidth=1;for(let tx=-o.w/2;tx<o.w/2;tx+=o.tileW||32)for(let ty=-o.h/2;ty<o.h/2;ty+=o.tileH||32)ctx.strokeRect(tx,ty,o.tileW||32,o.tileH||32);ctx.fillStyle=(o.color||'#8888ff')+'22';ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
+        else if(o.type==='audio'){ctx.beginPath();ctx.arc(0,0,o.w/2,0,Math.PI*2);ctx.fillStyle=o.color;ctx.fill();ctx.fillStyle='#fff';ctx.font='18px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🔊',0,0);}
+        ctx.restore();
+        if(o.id===selId){ctx.save();ctx.translate(cx,cy);if(o.rotation)ctx.rotate(o.rotation*Math.PI/180);ctx.strokeStyle='#00aaff';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(-o.w/2-2,-o.h/2-2,o.w+4,o.h+4);ctx.setLineDash([]);ctx.fillStyle='#00aaff';[[-o.w/2-2,-o.h/2-2],[o.w/2+2,-o.h/2-2],[-o.w/2-2,o.h/2+2],[o.w/2+2,o.h/2+2]].forEach(([hx,hy])=>ctx.fillRect(hx-5,hy-5,10,10));ctx.restore();}
+      });
+    }
+    function zoomIn()    { zoom=Math.min(zoom+0.15,4); renderCanvas(); }
+    function zoomOut()   { zoom=Math.max(zoom-0.15,.2); renderCanvas(); }
+    function toggleGrid(){ grid=!grid; document.getElementById('gridBtn').classList.toggle('active',grid); renderCanvas(); }
+    function setTool(t)  { tool=t; document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active')); document.getElementById('tool'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('active'); }
+
+    // Touch events on canvas
+    function getCanvasPos(touch) {
+      const cv=document.getElementById('gameCanvas');
+      const r=cv.getBoundingClientRect();
+      return {x:(touch.clientX-r.left)/zoom, y:(touch.clientY-r.top)/zoom};
+    }
+    function getDist(t1,t2) { return Math.hypot(t2.clientX-t1.clientX,t2.clientY-t1.clientY); }
+
+    document.getElementById('gameCanvas').addEventListener('touchstart', e=>{
+      e.preventDefault();
+      if(e.touches.length===2){pinchDist=getDist(e.touches[0],e.touches[1]);return;}
+      const p=getCanvasPos(e.touches[0]);
+      touching=true; touchStartX=p.x; touchStartY=p.y;
+      const sc=scene();
+      let hit=null;
+      for(let i=sc.objects.length-1;i>=0;i--){
+        const o=sc.objects[i];if(!o.visible)continue;
+        if(p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h){hit=o;break;}
+      }
+      if(hit){selId=hit.id;objStartX=hit.x;objStartY=hit.y;}
+      else{selId=null;showProps(null);}
+      renderHierarchy(); renderCanvas();
+      if(hit&&tool==='props') showProps(hit);
+    },{passive:false});
+
+    document.getElementById('gameCanvas').addEventListener('touchmove', e=>{
+      e.preventDefault();
+      if(e.touches.length===2){
+        const d=getDist(e.touches[0],e.touches[1]);
+        zoom=Math.min(Math.max(zoom*(d/pinchDist),0.2),4);
+        pinchDist=d; renderCanvas(); return;
+      }
+      if(!touching||!selId)return;
+      const p=getCanvasPos(e.touches[0]);
+      const obj=scene().objects.find(o=>o.id===selId);
+      if(obj){obj.x=Math.round(objStartX+(p.x-touchStartX));obj.y=Math.round(objStartY+(p.y-touchStartY));markUnsaved();renderCanvas();showProps(obj);}
+      document.getElementById('canvasFoot').textContent=`x: ${Math.round(p.x)}, y: ${Math.round(p.y)}`;
+    },{passive:false});
+
+    document.getElementById('gameCanvas').addEventListener('touchend', e=>{touching=false;},{passive:false});
+
+    // ===== SCRIPTS =====
+    function renderScripts() {
+      const el=document.getElementById('scriptsList');
+      if(!project.scripts||!project.scripts.length){el.innerHTML='<div class="empty-msg">Nenhum script</div>';return;}
+      el.innerHTML=project.scripts.map((s,i)=>`
+        <div class="script-item ${i===scriptIdx?'active':''}" ontouchstart="" onclick="openScript(${i})">
+          📜 ${s.name}
+          <button class="icon-sm red" onclick="event.stopPropagation();deleteScript(${i})">✕</button>
+        </div>`).join('');
+    }
+    function newScript() {
+      const n=prompt('Nome:','MeuScript');if(!n)return;
+      if(!project.scripts)project.scripts=[];
+      project.scripts.push({name:n.endsWith('.js')?n:n+'.js',code:`// ${n}\nfunction onStart() {\n  \n}\n\nfunction onUpdate(delta) {\n  \n}\n`});
+      scriptIdx=project.scripts.length-1; markUnsaved(); renderScripts(); openScript(scriptIdx);
+    }
+    function openScript(i) {
+      scriptIdx=i; document.getElementById('codeEditor').value=project.scripts[i].code||'';
+      document.getElementById('currentScriptName').textContent=project.scripts[i].name;
+      renderScripts(); updateLineNums();
+    }
+    function saveScript() {
+      if(scriptIdx<0)return;
+      project.scripts[scriptIdx].code=document.getElementById('codeEditor').value;
+      markUnsaved(); showCodeMsg('✅ Salvo!','#74E797');
+    }
+    function deleteScript(i) {
+      if(!confirm(`Apagar "${project.scripts[i].name}"?`))return;
+      project.scripts.splice(i,1);
+      if(scriptIdx===i){scriptIdx=-1;document.getElementById('codeEditor').value='';document.getElementById('currentScriptName').textContent='Nenhum script';}
+      markUnsaved(); renderScripts();
+    }
+    function runScript() {
+      saveScript(); const code=document.getElementById('codeEditor').value;
+      try{new Function(code+'\nif(typeof onStart==="function")onStart();')();showCodeMsg('✅ OK!','#74E797');}
+      catch(e){showCodeMsg('❌ '+e.message,'#ff6b6b');}
+    }
+    function showCodeMsg(msg,color){const el=document.getElementById('codeConsole');el.textContent=msg;el.style.color=color;setTimeout(()=>el.textContent='',3000);}
+    function updateLineNums(){const t=document.getElementById('codeEditor');const n=t.value.split('\n').length;document.getElementById('lineNums').innerHTML=Array.from({length:n},(_,i)=>i+1).join('<br>');}
+    function handleTab(e){if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.value=t.value.substr(0,s)+'  '+t.value.substr(t.selectionEnd);t.selectionStart=t.selectionEnd=s+2;updateLineNums();}}
+
+    // ===== AUDIO =====
+    function importAudio(){document.getElementById('audioInput').click();}
+    function handleAudio(inp){
+      Array.from(inp.files).forEach(f=>{
+        const r=new FileReader();r.onload=e=>{
+          if(!project.assets)project.assets={images:[],audio:[]};
+          project.assets.audio.push({name:f.name,src:e.target.result});
+          markUnsaved(); renderAudio();
+        };r.readAsDataURL(f);
+      });
+    }
+    function renderAudio(){
+      const el=document.getElementById('audioList');
+      if(!project.assets||!project.assets.audio||!project.assets.audio.length){el.innerHTML='<div class="empty-msg">Nenhum áudio</div>';return;}
+      el.innerHTML=project.assets.audio.map((a,i)=>`
+        <div class="audio-track">
+          <span class="audio-icon">🔊</span>
+          <div class="audio-info"><div class="audio-name">${a.name}</div><audio controls src="${a.src}" style="width:100%;height:32px;margin-top:4px"></audio></div>
+          <button class="icon-sm red" onclick="delAudio(${i})">🗑️</button>
+        </div>`).join('');
+    }
+    function delAudio(i){project.assets.audio.splice(i,1);markUnsaved();renderAudio();}
+
+    // ===== PREVIEW =====
+    function runProject(){
+      document.getElementById('previewModal').style.display='flex';
+      const pc=document.getElementById('previewCanvas');
+      pc.width=project.width||640; pc.height=project.height||360;
+      const ctx=pc.getContext('2d'),sc=scene();
+      ctx.fillStyle=sc.bgColor||'#1a1a2e';ctx.fillRect(0,0,pc.width,pc.height);
+      sc.objects.forEach(o=>{
+        if(!o.visible)return;ctx.save();ctx.globalAlpha=o.opacity||1;
+        const cx=o.x+o.w/2,cy=o.y+o.h/2;ctx.translate(cx,cy);
+        if(o.rotation)ctx.rotate(o.rotation*Math.PI/180);
+        if(o.type==='rect'){ctx.fillStyle=o.color;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
+        else if(o.type==='circle'){ctx.beginPath();ctx.ellipse(0,0,o.w/2,o.h/2,0,0,Math.PI*2);ctx.fillStyle=o.color;ctx.fill();}
+        else if(o.type==='sprite'){ctx.fillStyle=o.color;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
+        else if(o.type==='text'){ctx.font=(o.fontSize||20)+'px Syne';ctx.fillStyle=o.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.text||'',0,0);}
+        ctx.restore();
+      });
+    }
+    function stopPreview(){document.getElementById('previewModal').style.display='none';}
+
+    // ===== SAVE =====
+    function markUnsaved(){unsaved=true;document.getElementById('saveDot').style.color='#E7B174';}
+    function saveProject(silent=false){
+      projects[projIndex]=project;
+      localStorage.setItem('potatoProjects',JSON.stringify(projects));
+      unsaved=false;document.getElementById('saveDot').style.color='#74E797';
+      if(!silent){document.getElementById('saveDot').textContent='✓';setTimeout(()=>{document.getElementById('saveDot').textContent='●';},1500);}
+    }
+    function saveAndExit(){saveProject();window.location.href='index.html';}
+
+    document.getElementById('previewModal').addEventListener('click',e=>{if(e.target===document.getElementById('previewModal'))stopPreview();});
+
+    init();
+  </script>
+</body>
+</html>

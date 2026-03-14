@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0e0e14">
+  <title>🥔 Potato Engine</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== TOPBAR ===== -->
+  <header class="topbar">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460" width="30" height="34">
+        <defs>
+          <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#1e1e2a"/><stop offset="100%" style="stop-color:#0e0e14"/></linearGradient>
+          <linearGradient id="ag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#f5c97a"/><stop offset="100%" style="stop-color:#c97d3a"/></linearGradient>
+          <radialGradient id="pg" cx="40%" cy="35%" r="60%"><stop offset="0%" style="stop-color:#f5c97a"/><stop offset="60%" style="stop-color:#E7B174"/><stop offset="100%" style="stop-color:#b8783a"/></radialGradient>
+        </defs>
+        <path d="M200 18 L370 75 L370 240 C370 340 200 440 200 440 C200 440 30 340 30 240 L30 75 Z" fill="url(#sg)"/>
+        <path d="M200 18 L370 75 L370 240 C370 340 200 440 200 440 C200 440 30 340 30 240 L30 75 Z" fill="none" stroke="url(#ag)" stroke-width="7"/>
+        <ellipse cx="200" cy="235" rx="72" ry="62" fill="url(#pg)"/>
+        <ellipse cx="175" cy="183" rx="22" ry="18" fill="#E7B174"/>
+        <ellipse cx="215" cy="177" rx="18" ry="15" fill="#d9a660"/>
+        <ellipse cx="245" cy="188" rx="16" ry="14" fill="#E7B174"/>
+        <ellipse cx="195" cy="203" rx="60" ry="24" fill="#E7B174"/>
+        <circle cx="186" cy="227" r="6" fill="#1a1a2e"/><circle cx="214" cy="227" r="6" fill="#1a1a2e"/>
+        <circle cx="188" cy="225" r="2" fill="#fff" opacity="0.8"/><circle cx="216" cy="225" r="2" fill="#fff" opacity="0.8"/>
+        <path d="M191 242 Q200 251 209 242" stroke="#1a1a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M200 177 Q193 163 184 155" stroke="#74E797" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="181" cy="151" rx="8" ry="5" fill="#74E797" transform="rotate(-25,181,151)"/>
+      </svg>
+      <div>
+        <div class="logo-title">Potato Engine</div>
+        <div class="logo-sub">v3.0 mobile</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="openModal('settingsModal')">⚙️</button>
+      <button class="icon-btn" onclick="openModal('aboutModal')">ℹ️</button>
+    </div>
+  </header>
+
+  <!-- ===== HERO (no projects) ===== -->
+  <div class="hero-screen" id="heroScreen" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 460" width="120" height="138" style="filter:drop-shadow(0 8px 24px rgba(231,177,116,0.4))">
+      <defs>
+        <linearGradient id="hsg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#1e1e2a"/><stop offset="100%" style="stop-color:#0e0e14"/></linearGradient>
+        <linearGradient id="hag" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#f5c97a"/><stop offset="100%" style="stop-color:#c97d3a"/></linearGradient>
+        <radialGradient id="hpg" cx="40%" cy="35%" r="60%"><stop offset="0%" style="stop-color:#f5c97a"/><stop offset="60%" style="stop-color:#E7B174"/><stop offset="100%" style="stop-color:#b8783a"/></radialGradient>
+      </defs>
+      <path d="M200 18 L370 75 L370 240 C370 340 200 440 200 440 C200 440 30 340 30 240 L30 75 Z" fill="url(#hsg)"/>
+      <path d="M200 18 L370 75 L370 240 C370 340 200 440 200 440 C200 440 30 340 30 240 L30 75 Z" fill="none" stroke="url(#hag)" stroke-width="7"/>
+      <ellipse cx="200" cy="235" rx="72" ry="62" fill="url(#hpg)"/>
+      <ellipse cx="175" cy="183" rx="22" ry="18" fill="#E7B174"/>
+      <ellipse cx="215" cy="177" rx="18" ry="15" fill="#d9a660"/>
+      <ellipse cx="245" cy="188" rx="16" ry="14" fill="#E7B174"/>
+      <ellipse cx="195" cy="203" rx="60" ry="24" fill="#E7B174"/>
+      <circle cx="186" cy="227" r="6" fill="#1a1a2e"/><circle cx="214" cy="227" r="6" fill="#1a1a2e"/>
+      <circle cx="188" cy="225" r="2" fill="#fff" opacity="0.8"/><circle cx="216" cy="225" r="2" fill="#fff" opacity="0.8"/>
+      <path d="M191 242 Q200 251 209 242" stroke="#1a1a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M200 177 Q193 163 184 155" stroke="#74E797" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="181" cy="151" rx="8" ry="5" fill="#74E797" transform="rotate(-25,181,151)"/>
+      <text x="200" y="370" font-family="Arial Black,sans-serif" font-size="48" font-weight="900" text-anchor="middle" fill="url(#hag)" letter-spacing="2">POTATO</text>
+      <text x="200" y="405" font-family="Arial Black,sans-serif" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" letter-spacing="8" opacity="0.85">ENGINE</text>
+    </svg>
+    <h2>Bem-vindo!</h2>
+    <p>Crie jogos 2D direto no celular 🎮</p>
+    <div class="hero-chips">
+      <span class="chip">🎮 Editor Visual</span>
+      <span class="chip">📜 Scripts JS</span>
+      <span class="chip">🎮 Itch.io</span>
+    </div>
+    <button class="btn-primary" onclick="window.location.href='CriarProjeto.html'">🚀 Criar Projeto</button>
+  </div>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main" id="mainContent" style="display:none">
+    <!-- Search bar -->
+    <div class="search-row">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Buscar projeto..." oninput="renderProjects()">
+      </div>
+      <select class="sort-select" id="sortSelect" onchange="renderProjects()">
+        <option value="newest">🕓 Recentes</option>
+        <option value="name">🔤 A-Z</option>
+        <option value="fav">⭐ Favoritos</option>
+      </select>
+    </div>
+
+    <!-- Stats pill -->
+    <div class="stats-pill" id="statsPill"></div>
+
+    <!-- Project list -->
+    <div id="projectsList" class="projects-list"></div>
+    <div class="empty-msg" id="emptyMsg" style="display:none">Nenhum projeto encontrado</div>
+  </main>
+
+  <!-- FAB -->
+  <button class="fab" onclick="window.location.href='CriarProjeto.html'">+</button>
+
+  <!-- ===== SETTINGS MODAL ===== -->
+  <div class="sheet-overlay" id="settingsModal" style="display:none">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header"><span>⚙️ Configurações</span><button class="sheet-close" onclick="closeModal('settingsModal')">✕</button></div>
+      <div class="sheet-body">
+        <p class="field-label">Tema</p>
+        <div class="toggle-group">
+          <button class="toggle-btn active" id="themeDark" onclick="setTheme('dark',this)">🌙 Escuro</button>
+          <button class="toggle-btn" id="themeLight" onclick="setTheme('light',this)">☀️ Claro</button>
+        </div>
+        <p class="field-label" style="margin-top:16px">Backup</p>
+        <button class="btn-outline" onclick="exportAll()">📦 Exportar JSON</button>
+        <input type="file" id="importFile" accept=".json" onchange="importProjects(this)" style="display:none">
+        <button class="btn-outline" style="margin-top:8px" onclick="document.getElementById('importFile').click()">📂 Importar JSON</button>
+        <p class="field-label" style="margin-top:16px;color:var(--danger)">Perigo</p>
+        <button class="btn-danger" onclick="deleteAll()">🗑️ Apagar tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ABOUT MODAL ===== -->
+  <div class="sheet-overlay" id="aboutModal" style="display:none">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header"><span>🥔 Sobre</span><button class="sheet-close" onclick="closeModal('aboutModal')">✕</button></div>
+      <div class="sheet-body" style="text-align:center">
+        <p style="font-size:20px;font-weight:800;color:var(--accent)">Potato Engine v3.0</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Engine 2D mobile-first, 100% no navegador</p>
+        <div style="text-align:left;margin-top:12px">
+          <p style="font-size:12px;color:var(--text-muted);line-height:2">
+            🥔 Logo oficial<br>
+            🎮 Editor visual de cenas<br>
+            📦 8 tipos de objetos<br>
+            📜 Editor de scripts JS<br>
+            🔊 Gerenciador de áudio<br>
+            🎮 Exportar para Itch.io<br>
+            ⭐ Favoritar projetos<br>
+            🔖 Tags coloridas<br>
+            📱 100% responsivo para mobile
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ITCH.IO MODAL ===== -->
+  <div class="sheet-overlay" id="itchModal" style="display:none">
+    <div class="bottom-sheet bottom-sheet-tall">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header"><span>🎮 Exportar para Itch.io</span><button class="sheet-close" onclick="closeModal('itchModal')">✕</button></div>
+      <div class="sheet-body">
+        <div class="itch-header"><div class="itch-badge">ITCH.IO</div><span id="itchName" class="itch-project-name"></span></div>
+        <div class="itch-steps">
+          <div class="itch-step"><div class="step-num">1</div><div class="step-body"><strong>Baixe o arquivo</strong><span>Clique em "Baixar HTML" abaixo</span></div></div>
+          <div class="itch-step"><div class="step-num">2</div><div class="step-body"><strong>Acesse itch.io/game/new</strong><span>Faça login e crie um novo projeto</span></div></div>
+          <div class="itch-step"><div class="step-num">3</div><div class="step-body"><strong>Suba o arquivo</strong><span>Em Uploads, envie o <code>index.html</code> e marque "Play in browser"</span></div></div>
+          <div class="itch-step"><div class="step-num">4</div><div class="step-body"><strong>Configure o viewport</strong><span id="itchResHint">Defina o tamanho do jogo</span></div></div>
+          <div class="itch-step"><div class="step-num">5</div><div class="step-body"><strong>Publique! 🎉</strong><span>Salve e compartilhe seu jogo</span></div></div>
+        </div>
+        <button class="btn-primary" onclick="doItchDownload()" style="width:100%;margin-top:4px">⬇ Baixar index.html</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAG MODAL ===== -->
+  <div class="sheet-overlay" id="tagModal" style="display:none">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header"><span>🔖 Tags</span><button class="sheet-close" onclick="closeModal('tagModal')">✕</button></div>
+      <div class="sheet-body">
+        <div id="tagList" class="tag-editor"></div>
+        <p class="field-label" style="margin-top:12px">Adicionar tag</p>
+        <div class="tag-add-row">
+          <input type="text" id="newTagInput" placeholder="Nome..." maxlength="16" class="text-input">
+          <input type="color" id="newTagColor" value="#E7B174" class="color-input">
+          <button class="btn-sm-accent" onclick="addTag()">+</button>
+        </div>
+        <button class="btn-primary" style="width:100%;margin-top:12px" onclick="saveTagsAndClose()">✅ Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROJECT OPTIONS SHEET ===== -->
+  <div class="sheet-overlay" id="projectOptionsModal" style="display:none">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header"><span id="optionsTitle">Opções</span><button class="sheet-close" onclick="closeModal('projectOptionsModal')">✕</button></div>
+      <div class="sheet-body">
+        <button class="option-btn" onclick="optionEdit()">✏️ Abrir no Editor</button>
+        <button class="option-btn" onclick="optionItch()">🎮 Exportar para Itch.io</button>
+        <button class="option-btn" onclick="optionDuplicate()">📋 Duplicar Projeto</button>
+        <button class="option-btn" onclick="optionTags()">🔖 Gerenciar Tags</button>
+        <button class="option-btn" onclick="optionFav()">⭐ <span id="optFavLabel">Favoritar</span></button>
+        <button class="option-btn option-btn-danger" onclick="optionDelete()">🗑️ Apagar Projeto</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let projects = JSON.parse(localStorage.getItem('potatoProjects') || '[]');
+    let currentItchIndex = -1, currentTagIndex = -1, currentOptionsIndex = -1;
+    const gameTypeLabel = {platformer:'🏃 Plataforma',topdown:'⬆️ Top-Down',puzzle:'🧩 Puzzle',rpg:'⚔️ RPG',shooter:'🔫 Shooter',outro:'🎲 Outro'};
+
+    function init() {
+      const t = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      if (t==='light') { document.getElementById('themeDark').classList.remove('active'); document.getElementById('themeLight').classList.add('active'); }
+      if (projects.length === 0) {
+        document.getElementById('heroScreen').style.display = 'flex';
+      } else {
+        document.getElementById('mainContent').style.display = 'block';
+        renderStats(); renderProjects();
+      }
+      document.querySelectorAll('.sheet-overlay').forEach(el =>
+        el.addEventListener('click', e => { if(e.target===el) el.style.display='none'; })
+      );
+    }
+
+    function renderStats() {
+      const el = document.getElementById('statsPill');
+      const scenes = projects.reduce((a,p)=>a+(p.sceneCount||0),0);
+      const favs = projects.filter(p=>p.favorite).length;
+      el.textContent = `🎮 ${projects.length} projetos · 🎬 ${scenes} cenas · ⭐ ${favs} favs`;
+    }
+
+    function renderProjects() {
+      const list  = document.getElementById('projectsList');
+      const empty = document.getElementById('emptyMsg');
+      const q     = document.getElementById('searchInput').value.toLowerCase();
+      const sort  = document.getElementById('sortSelect').value;
+      let items   = projects.map((p,i)=>({...p,_i:i})).filter(p=>p.name.toLowerCase().includes(q));
+      if (sort==='name') items.sort((a,b)=>a.name.localeCompare(b.name));
+      else if (sort==='fav') items.sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0));
+      items.sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0));
+      if (!items.length) { list.innerHTML=''; empty.style.display='block'; return; }
+      empty.style.display='none';
+      list.innerHTML = items.map(p => {
+        const tags = (p.tags||[]).map(t=>`<span class="proj-tag" style="background:${t.color}22;color:${t.color};border-color:${t.color}55">${t.name}</span>`).join('');
+        const thumb = buildThumb(p);
+        return `
+        <div class="project-card${p.favorite?' is-fav':''}" ontouchstart="" onclick="openProject(${p._i})">
+          <div class="card-thumb" style="background:linear-gradient(135deg,${p.color||'#E7B174'}44,${p.color||'#E7B174'}11)">
+            ${thumb}
+            <span class="type-badge">${gameTypeLabel[p.gameType]||'🎲'}</span>
+            ${p.favorite ? '<span class="fav-star">⭐</span>' : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-name">${p.name}</div>
+            <div class="card-pkg">${p.package||'sem.pacote'}</div>
+            ${tags ? `<div class="proj-tags">${tags}</div>` : ''}
+            <div class="card-meta">
+              <span>📅 ${p.created||'Hoje'}</span>
+              <span>🎬 ${p.sceneCount||0} cenas</span>
+              <span>📐 ${p.width||640}×${p.height||360}</span>
+            </div>
+          </div>
+          <button class="card-more" onclick="event.stopPropagation();openOptions(${p._i})" aria-label="Opções">⋮</button>
+        </div>`;
+      }).join('');
+    }
+
+    function buildThumb(p) {
+      const sc=p.scenes&&p.scenes[0];
+      if(!sc||!sc.objects||!sc.objects.length) return `<span style="font-size:32px">🎮</span>`;
+      const W=p.width||640,H=p.height||360,scale=130/W,sh=Math.round(H*scale);
+      const objs=sc.objects.slice(0,12).map(o=>{
+        if(!o.visible)return'';
+        const x=Math.round(o.x*scale),y=Math.round(o.y*scale),w=Math.round(o.w*scale),h=Math.round(o.h*scale);
+        if(o.type==='rect')return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.color||'#74C7E7'}" opacity="${o.opacity||1}"/>`;
+        if(o.type==='circle')return`<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/2}" ry="${h/2}" fill="${o.color||'#74E797'}" opacity="${o.opacity||1}"/>`;
+        if(o.type==='sprite')return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.color||'#E7B174'}" opacity="${o.opacity||1}" rx="2"/>`;
+        if(o.type==='text')return`<text x="${x+w/2}" y="${y+h/2}" font-size="${Math.max(4,Math.round((o.fontSize||20)*scale))}" fill="${o.color||'#fff'}" text-anchor="middle" dominant-baseline="middle">${(o.text||'').substring(0,8)}</text>`;
+        return'';
+      }).join('');
+      return `<svg viewBox="0 0 130 ${sh}" width="130" height="${sh}" style="display:block"><rect width="130" height="${sh}" fill="${sc.bgColor||'#1a1a2e'}"/>${objs}</svg>`;
+    }
+
+    // ===== OPTIONS SHEET =====
+    function openOptions(i) {
+      currentOptionsIndex = i;
+      const p = projects[i];
+      document.getElementById('optionsTitle').textContent = p.name;
+      document.getElementById('optFavLabel').textContent = p.favorite ? 'Desfavoritar' : 'Favoritar';
+      openModal('projectOptionsModal');
+    }
+    function optionEdit()      { closeModal('projectOptionsModal'); openProject(currentOptionsIndex); }
+    function optionItch()      { closeModal('projectOptionsModal'); openItchModal(currentOptionsIndex); }
+    function optionDuplicate() {
+      const c=JSON.parse(JSON.stringify(projects[currentOptionsIndex]));
+      c.name+=' (cópia)'; c.created=new Date().toLocaleDateString('pt-BR'); c.favorite=false;
+      projects.push(c); save(); closeModal('projectOptionsModal'); showToast('📋 Duplicado!');
+    }
+    function optionTags()      { closeModal('projectOptionsModal'); setTimeout(()=>openTagModal(currentOptionsIndex),200); }
+    function optionFav()       {
+      projects[currentOptionsIndex].favorite=!projects[currentOptionsIndex].favorite;
+      save(); closeModal('projectOptionsModal');
+      showToast(projects[currentOptionsIndex].favorite?'⭐ Favoritado!':'✩ Removido');
+    }
+    function optionDelete()    {
+      closeModal('projectOptionsModal');
+      setTimeout(()=>{
+        if(confirm(`Apagar "${projects[currentOptionsIndex].name}"?`)){
+          projects.splice(currentOptionsIndex,1); save();
+        }
+      },200);
+    }
+
+    function openProject(i) { localStorage.setItem('currentProjectIndex',i); window.location.href='Editor.html'; }
+
+    // ===== ITCH.IO =====
+    function openItchModal(i) {
+      currentItchIndex = i;
+      const p = projects[i];
+      document.getElementById('itchName').textContent = p.name;
+      document.getElementById('itchResHint').innerHTML = `Defina <strong>${p.width||640}×${p.height||360}</strong>`;
+      openModal('itchModal');
+    }
+    function doItchDownload() {
+      const p = projects[currentItchIndex];
+      const b = new Blob([buildGameHTML(p)],{type:'text/html'});
+      const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='index.html'; a.click();
+      showToast('✅ Baixado! Suba no Itch.io 🎉');
+    }
+    function buildGameHTML(p) {
+      const scripts=(p.scripts||[]).map(s=>s.code||'').join('\n\n');
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${p.name}</title>
+<style>*{margin:0;padding:0}body{background:#000;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}canvas{display:block}#_h{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#E7B174;padding:3px 14px;border-radius:20px;font-family:monospace;font-size:12px;pointer-events:none}</style>
+</head><body><div id="_h">🥔 ${p.name}</div><canvas id="c"></canvas><script>
+const _W=${p.width||640},_H=${p.height||360},_S=${JSON.stringify(p.scenes||[])};
+const _c=document.getElementById('c'),_x=_c.getContext('2d');
+_c.width=_W;_c.height=_H;
+function _r(){const s=Math.min(innerWidth/_W,innerHeight/_H,1);_c.style.width=Math.round(_W*s)+'px';_c.style.height=Math.round(_H*s)+'px';}
+addEventListener('resize',_r);_r();
+const _k={};addEventListener('keydown',e=>_k[e.code]=1);addEventListener('keyup',e=>_k[e.code]=0);
+const Input={isDown:k=>!!_k[k]};
+let _si=0;const _sc=()=>_S[_si]||_S[0]||{objects:[],bgColor:'#1a1a2e'};
+function _draw(){const sc=_sc();_x.fillStyle=sc.bgColor;_x.fillRect(0,0,_W,_H);(sc.objects||[]).forEach(o=>{if(!o.visible)return;_x.save();_x.globalAlpha=o.opacity!==undefined?o.opacity:1;const cx=o.x+o.w/2,cy=o.y+o.h/2;_x.translate(cx,cy);if(o.rotation)_x.rotate(o.rotation*Math.PI/180);switch(o.type){case'rect':_x.fillStyle=o.color;_x.fillRect(-o.w/2,-o.h/2,o.w,o.h);break;case'circle':_x.beginPath();_x.ellipse(0,0,o.w/2,o.h/2,0,0,Math.PI*2);_x.fillStyle=o.color;_x.fill();break;case'sprite':_x.fillStyle=o.color;_x.fillRect(-o.w/2,-o.h/2,o.w,o.h);break;case'text':_x.font=(o.fontSize||20)+'px sans-serif';_x.fillStyle=o.color;_x.textAlign='center';_x.textBaseline='middle';_x.fillText(o.text||'',0,0);break;}_x.restore();});}
+${scripts}
+let _lt=0;function _loop(ts){const d=Math.min((ts-_lt)/1e3,.1);_lt=ts;_draw();if(typeof onUpdate==='function')try{onUpdate(d);}catch(e){}requestAnimationFrame(_loop);}
+if(typeof onStart==='function')try{onStart();}catch(e){}requestAnimationFrame(_loop);
+<\/script></body></html>`;
+    }
+
+    // ===== TAGS =====
+    function openTagModal(i) { currentTagIndex=i; renderTagEditor(); openModal('tagModal'); }
+    function renderTagEditor() {
+      const el=document.getElementById('tagList');
+      const tags=projects[currentTagIndex].tags||[];
+      if(!tags.length){el.innerHTML='<span style="color:var(--text-muted);font-size:13px">Nenhuma tag ainda</span>';return;}
+      el.innerHTML=tags.map((t,i)=>`<span class="proj-tag" style="background:${t.color}22;color:${t.color};border-color:${t.color}55">${t.name}<button onclick="removeTag(${i})" style="background:none;border:none;color:inherit;cursor:pointer;margin-left:5px;font-size:12px">✕</button></span>`).join('');
+    }
+    function addTag() {
+      const n=document.getElementById('newTagInput').value.trim();
+      const c=document.getElementById('newTagColor').value;
+      if(!n)return;
+      if(!projects[currentTagIndex].tags)projects[currentTagIndex].tags=[];
+      projects[currentTagIndex].tags.push({name:n,color:c});
+      document.getElementById('newTagInput').value='';
+      renderTagEditor();
+    }
+    function removeTag(i){projects[currentTagIndex].tags.splice(i,1);renderTagEditor();}
+    function saveTagsAndClose(){save();closeModal('tagModal');showToast('🔖 Tags salvas!');}
+
+    // ===== SAVE / IMPORT / EXPORT =====
+    function save() { localStorage.setItem('potatoProjects',JSON.stringify(projects)); renderStats(); renderProjects(); }
+    function exportAll() {
+      const b=new Blob([JSON.stringify(projects,null,2)],{type:'application/json'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='potato_backup.json';a.click();
+      showToast('📦 Backup exportado!');
+    }
+    function importProjects(inp) {
+      const f=inp.files[0];if(!f)return;
+      const r=new FileReader();r.onload=e=>{
+        try{const imp=JSON.parse(e.target.result);
+          if(Array.isArray(imp)){projects=[...projects,...imp];save();
+            document.getElementById('heroScreen').style.display='none';
+            document.getElementById('mainContent').style.display='block';
+            showToast(`✅ ${imp.length} projeto(s) importado(s)!`);}
+        }catch{alert('Arquivo inválido!');}
+      };r.readAsText(f);
+    }
+    function deleteAll() {
+      if(confirm('Apagar TODOS os projetos?')){
+        projects=[];localStorage.removeItem('potatoProjects');location.reload();
+      }
+    }
+
+    // ===== MODALS =====
+    function openModal(id)  { const el=document.getElementById(id); el.style.display='flex'; setTimeout(()=>el.querySelector('.bottom-sheet').classList.add('open'),10); }
+    function closeModal(id) { const sh=document.getElementById(id).querySelector('.bottom-sheet'); sh.classList.remove('open'); setTimeout(()=>document.getElementById(id).style.display='none',300); }
+    function setTheme(t,btn){ document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.documentElement.setAttribute('data-theme',t); localStorage.setItem('theme',t); }
+
+    // ===== TOAST =====
+    function showToast(msg) {
+      let t=document.getElementById('toast');
+      if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;padding:10px 20px;border-radius:20px;font-weight:700;font-size:14px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:opacity .4s;pointer-events:none;white-space:nowrap;font-family:Syne,sans-serif';document.body.appendChild(t);}
+      t.textContent=msg;t.style.opacity='1';clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',2800);
+    }
+
+    init();
+  </script>
+</body>
+</html>

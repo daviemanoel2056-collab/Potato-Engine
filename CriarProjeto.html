@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0e0e14">
+  <title>🥔 Novo Projeto</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CriarProjetoStyle.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <button class="back-btn" onclick="window.location.href='index.html'">← Voltar</button>
+    <span class="topbar-title">Novo Projeto</span>
+    <span style="width:64px"></span>
+  </header>
+
+  <main class="form-main">
+
+    <div class="form-icon">🎮</div>
+    <h2>Criar Projeto</h2>
+
+    <div class="field">
+      <label>Nome do Projeto *</label>
+      <input type="text" id="nomeProjeto" placeholder="Meu Jogo Incrível" maxlength="40" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label>Package Name *</label>
+      <input type="text" id="package" placeholder="com.empresa.jogo" maxlength="60" autocomplete="off" inputmode="url">
+    </div>
+
+    <div class="field">
+      <label>Resolução</label>
+      <div class="res-grid">
+        <div class="res-opt selected" ontouchstart="" onclick="selectRes(this,640,360)"><span>640×360</span><small>Retro</small></div>
+        <div class="res-opt" ontouchstart="" onclick="selectRes(this,800,600)"><span>800×600</span><small>Clássico</small></div>
+        <div class="res-opt" ontouchstart="" onclick="selectRes(this,1280,720)"><span>1280×720</span><small>HD</small></div>
+        <div class="res-opt" ontouchstart="" onclick="selectRes(this,360,640)"><span>360×640</span><small>📱 Mobile</small></div>
+        <div class="res-opt res-custom" ontouchstart="" onclick="selectCustomRes(this)"><span>Custom</span><small>✏️</small></div>
+      </div>
+      <div id="customResFields" style="display:none;gap:8px;margin-top:8px">
+        <input type="number" id="customW" placeholder="Largura" inputmode="numeric" class="half-input">
+        <input type="number" id="customH" placeholder="Altura" inputmode="numeric" class="half-input">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tipo de Jogo</label>
+      <div class="type-grid">
+        <div class="type-opt selected" ontouchstart="" onclick="selectType(this,'platformer')">🏃 Plataforma</div>
+        <div class="type-opt" ontouchstart="" onclick="selectType(this,'topdown')">⬆️ Top-Down</div>
+        <div class="type-opt" ontouchstart="" onclick="selectType(this,'puzzle')">🧩 Puzzle</div>
+        <div class="type-opt" ontouchstart="" onclick="selectType(this,'rpg')">⚔️ RPG</div>
+        <div class="type-opt" ontouchstart="" onclick="selectType(this,'shooter')">🔫 Shooter</div>
+        <div class="type-opt" ontouchstart="" onclick="selectType(this,'outro')">🎲 Outro</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Cor do Projeto</label>
+      <div class="color-row">
+        <div class="color-sw selected" style="background:#E7B174" ontouchstart="" onclick="selectColor(this,'#E7B174')"></div>
+        <div class="color-sw" style="background:#74C7E7" ontouchstart="" onclick="selectColor(this,'#74C7E7')"></div>
+        <div class="color-sw" style="background:#74E797" ontouchstart="" onclick="selectColor(this,'#74E797')"></div>
+        <div class="color-sw" style="background:#E77474" ontouchstart="" onclick="selectColor(this,'#E77474')"></div>
+        <div class="color-sw" style="background:#B174E7" ontouchstart="" onclick="selectColor(this,'#B174E7')"></div>
+        <div class="color-sw" style="background:#E7D174" ontouchstart="" onclick="selectColor(this,'#E7D174')"></div>
+        <input type="color" id="customColor" value="#E7B174" onchange="selectColor(null,this.value)" style="width:42px;height:42px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:2px;background:none">
+      </div>
+    </div>
+
+    <div id="errorMsg" class="error-msg" style="display:none"></div>
+
+    <button class="btn-criar" ontouchstart="" onclick="criarProjeto()">🚀 Criar Projeto</button>
+    <div style="height:32px"></div>
+
+  </main>
+
+  <script>
+    let selW=640, selH=360, selColor='#E7B174', selType='platformer';
+
+    function selectRes(el,w,h) {
+      document.querySelectorAll('.res-opt').forEach(e=>e.classList.remove('selected'));
+      el.classList.add('selected'); selW=w; selH=h;
+      document.getElementById('customResFields').style.display='none';
+    }
+    function selectCustomRes(el) {
+      document.querySelectorAll('.res-opt').forEach(e=>e.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('customResFields').style.display='flex';
+    }
+    function selectColor(el,c) {
+      if(el){document.querySelectorAll('.color-sw').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+      selColor=c;
+    }
+    function selectType(el,t) {
+      document.querySelectorAll('.type-opt').forEach(e=>e.classList.remove('selected'));
+      el.classList.add('selected'); selType=t;
+    }
+    function criarProjeto() {
+      const name=document.getElementById('nomeProjeto').value.trim();
+      const pkg=document.getElementById('package').value.trim();
+      const err=document.getElementById('errorMsg');
+      if(!name){err.textContent='❌ Nome é obrigatório!';err.style.display='block';return;}
+      if(!pkg){err.textContent='❌ Package é obrigatório!';err.style.display='block';return;}
+      if(document.querySelector('.res-custom.selected')){
+        const cw=document.getElementById('customW').value;
+        const ch=document.getElementById('customH').value;
+        if(!cw||!ch){err.textContent='❌ Preencha a resolução!';err.style.display='block';return;}
+        selW=parseInt(cw); selH=parseInt(ch);
+      }
+      err.style.display='none';
+      const now=new Date();
+      const p={name,package:pkg,color:selColor,gameType:selType,width:selW,height:selH,
+        created:now.toLocaleDateString('pt-BR'),sceneCount:1,
+        scenes:[{name:'Cena Principal',objects:[],bgColor:'#1a1a2e'}],
+        assets:{images:[],audio:[]},scripts:[]};
+      const ps=JSON.parse(localStorage.getItem('potatoProjects')||'[]');
+      ps.push(p);
+      localStorage.setItem('potatoProjects',JSON.stringify(ps));
+      localStorage.setItem('currentProjectIndex',ps.length-1);
+      window.location.href='Editor.html';
+    }
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('theme')||'dark');
+  </script>
+</body>
+</html>
